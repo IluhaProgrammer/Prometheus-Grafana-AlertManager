@@ -1,0 +1,49 @@
+groups:
+- name: core-alerts
+  rules:
+
+
+    - alert: TargetDown
+      expr: up == 0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Target disavailable"
+        description: "{{ $labels.instance }} not answer"
+      
+
+    - alert: HighCPUUsage
+      expr: rate(node_cpu_seconds_total{mode!="idle"}[2m]) > 0.8
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High usage CPU"
+
+
+    - alert: DiskAlmostFull
+      expr: (node_filesystem_avail_bytes / node_filesystem_size_bytes) < 0.1
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Disk storage eq 10%"
+
+
+    - alert: NginxDown
+      expr: probe_success == 0
+      for: 30s
+      labels:
+        severity: critical
+      annotations:
+        summary: "Nginx not available from blackbox"
+        
+      
+    - alert: PrometheusDown
+      expr: up{job="prometheus"}==0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "prometheus is down"
